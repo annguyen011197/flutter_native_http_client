@@ -11,7 +11,15 @@ import 'package:pigeon/pigeon.dart';
 )
 @HostApi()
 abstract class NativeHttpClientApi {
+  @async
   HttpResponse makeRequest(HttpRequest request);
+  void setup(
+    String baseUrl, {
+    int? connectTimeout,
+    int? receiveTimeout,
+    int? sendTimeout,
+    Map<String, String>? defaultHeaders,
+  });
 }
 
 @FlutterApi()

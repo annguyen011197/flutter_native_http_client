@@ -18,16 +18,30 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.readBytes
 import io.ktor.util.toMap
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import okhttp3.Dispatcher
 
 /** NativeHttpClientPlugin */
 class NativeHttpClientPlugin: FlutterPlugin, NativeHttpClientApi {
-
-  val ktorClient by lazy { KtorClient() }
-  val client by lazy { ktorClient.client }
+  private val pluginScope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+  var ktorClient: KtorClient? = null
+  private val _defaultKtorClient: KtorClient by lazy {
+    KtorClient(
+      baseUrl = "",
+      connectionTimeout = 10000,
+      receiveTimeout = 10000,
+      sendTimeout = 10000,
+      defaultHeaders = emptyMap()
+    )
+  }
+  val client by lazy {
+    ktorClient?.client ?: _defaultKtorClient.client
+  }
 
   override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
     NativeHttpClientApi.setUp(binaryMessenger = flutterPluginBinding.binaryMessenger, api = this)
@@ -37,9 +51,9 @@ class NativeHttpClientPlugin: FlutterPlugin, NativeHttpClientApi {
     NativeHttpClientApi.setUp(binaryMessenger = binding.binaryMessenger, api = null)
   }
 
-  override fun makeRequest(request: HttpRequest): HttpResponse = runBlocking {
+  fun makeRequest(request: HttpRequest): HttpResponse = runBlocking {
     withContext(Dispatchers.IO) {
-      Log.d("NativeHttpClientPlugin", "makeRequest: $request")
+      Log.d("NativeHttpClientPlugin", "makeRequest: $request at thread ${Thread.currentThread()}")
 
       if (request.method.lowercase() == "get") {
         val response =  client.get(urlString = request.url) {
@@ -74,4 +88,35 @@ class NativeHttpClientPlugin: FlutterPlugin, NativeHttpClientApi {
       throw FlutterError("method-not-supported", "Method not supported: ${request.method}")
     }
   }
+
+  override fun makeRequest(
+    request: HttpRequest,
+    callback: (kotlin.Result<HttpResponse>) -> Unit
+  ) {
+    pluginScope.launch {
+      try {
+        val response = makeRequest(request)
+        callback(kotlin.Result.success(response))
+      } catch (e: Exception) {
+        callback(kotlin.Result.failure(e))
+      }
+    }
+  }
+
+  override fun setup(
+    baseUrl: String,
+    connectTimeout: Long?,
+    receiveTimeout: Long?,
+    sendTimeout: Long?,
+    defaultHeaders: Map<String, String>?
+  ) {
+    ktorClient = KtorClient(
+      baseUrl = baseUrl,
+      connectionTimeout = connectTimeout,
+      receiveTimeout = receiveTimeout,
+      sendTimeout = sendTimeout,
+      defaultHeaders = defaultHeaders
+    )
+  }
 }
+

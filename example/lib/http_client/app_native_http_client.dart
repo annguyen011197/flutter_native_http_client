@@ -8,7 +8,7 @@ class NativeHttpResponse extends HttpResponse {
 
 class AppNativeHttpClient implements HttpClient {
   final native_http_client.NativeHttpClient _nativeHttpClient =
-      native_http_client.NativeHttpClient();
+      native_http_client.NativeHttpClient("");
 
   @override
   Future<HttpResponse> get(

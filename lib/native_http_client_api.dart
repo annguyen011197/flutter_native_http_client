@@ -218,6 +218,29 @@ class NativeHttpClientApi {
       return (pigeonVar_replyList[0] as HttpResponse?)!;
     }
   }
+
+  Future<void> setup(String baseUrl, {int? connectTimeout, int? receiveTimeout, int? sendTimeout, Map<String, String>? defaultHeaders, }) async {
+    final String pigeonVar_channelName = 'dev.flutter.pigeon.native_http_client.NativeHttpClientApi.setup$pigeonVar_messageChannelSuffix';
+    final BasicMessageChannel<Object?> pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(<Object?>[baseUrl, connectTimeout, receiveTimeout, sendTimeout, defaultHeaders]);
+    final List<Object?>? pigeonVar_replyList =
+        await pigeonVar_sendFuture as List<Object?>?;
+    if (pigeonVar_replyList == null) {
+      throw _createConnectionError(pigeonVar_channelName);
+    } else if (pigeonVar_replyList.length > 1) {
+      throw PlatformException(
+        code: pigeonVar_replyList[0]! as String,
+        message: pigeonVar_replyList[1] as String?,
+        details: pigeonVar_replyList[2],
+      );
+    } else {
+      return;
+    }
+  }
 }
 
 abstract class NativeHttpClientFlutterApi {

@@ -181,9 +181,11 @@ private open class native_http_client_apiPigeonCodec : StandardMessageCodec() {
   }
 }
 
+
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
 interface NativeHttpClientApi {
-  fun makeRequest(request: HttpRequest): HttpResponse
+  fun makeRequest(request: HttpRequest, callback: (Result<HttpResponse>) -> Unit)
+  fun setup(baseUrl: String, connectTimeout: Long?, receiveTimeout: Long?, sendTimeout: Long?, defaultHeaders: Map<String, String>?)
 
   companion object {
     /** The codec used by NativeHttpClientApi. */
@@ -200,8 +202,33 @@ interface NativeHttpClientApi {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val requestArg = args[0] as HttpRequest
+            api.makeRequest(requestArg) { result: Result<HttpResponse> ->
+              val error = result.exceptionOrNull()
+              if (error != null) {
+                reply.reply(NativeHttpClientApiPigeonUtils.wrapError(error))
+              } else {
+                val data = result.getOrNull()
+                reply.reply(NativeHttpClientApiPigeonUtils.wrapResult(data))
+              }
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.native_http_client.NativeHttpClientApi.setup$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val baseUrlArg = args[0] as String
+            val connectTimeoutArg = args[1] as Long?
+            val receiveTimeoutArg = args[2] as Long?
+            val sendTimeoutArg = args[3] as Long?
+            val defaultHeadersArg = args[4] as Map<String, String>?
             val wrapped: List<Any?> = try {
-              listOf(api.makeRequest(requestArg))
+              api.setup(baseUrlArg, connectTimeoutArg, receiveTimeoutArg, sendTimeoutArg, defaultHeadersArg)
+              listOf(null)
             } catch (exception: Throwable) {
               NativeHttpClientApiPigeonUtils.wrapError(exception)
             }

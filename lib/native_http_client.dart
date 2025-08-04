@@ -20,12 +20,26 @@ class NativeHttpResponse {
 
 class NativeHttpClient {
   // Singleton instance
-  static final NativeHttpClient _instance = NativeHttpClient._internal();
-  factory NativeHttpClient() => _instance;
-  NativeHttpClient._internal();
-
+  // static final NativeHttpClient _instance = NativeHttpClient._internal();
+  // NativeHttpClient._internal();
   // Initialize the Pigeon API
   final NativeHttpClientApi _api = NativeHttpClientApi();
+  NativeHttpClient(
+    String baseUrl, {
+    int connectTimeout = 15000,
+    int receiveTimeout = 15000,
+    int sendTimeout = 15000,
+    Map<String, String>? defaultHeaders,
+  }) {
+    // Setup the client with the provided parameters
+    _api.setup(
+      baseUrl,
+      connectTimeout: connectTimeout,
+      receiveTimeout: receiveTimeout,
+      sendTimeout: sendTimeout,
+      defaultHeaders: defaultHeaders ?? {},
+    );
+  }
 
   // GET request
   Future<NativeHttpResponse> get(
