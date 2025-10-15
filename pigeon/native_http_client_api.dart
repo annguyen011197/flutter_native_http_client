@@ -7,6 +7,7 @@ import 'package:pigeon/pigeon.dart';
   PigeonOptions(
     dartOut: 'lib/native_http_client_api.dart',
     kotlinOut: 'android/src/main/kotlin/com/kst/native_http_client_api.kt',
+    swiftOut: 'ios/Classes/native_http_client_api.swift',
   ),
 )
 @HostApi()

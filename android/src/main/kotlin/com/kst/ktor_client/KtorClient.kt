@@ -31,14 +31,14 @@ class KtorClient(
                     }
                 }
             }
-//            install(Logging) {
-//                logger = object : Logger {
-//                    override fun log(message: String) {
-//                        Log.d("KTOR", message)
-//                    }
-//                }
-//                level = LogLevel.ALL
-//            }
+            install(Logging) {
+                logger = object : Logger {
+                    override fun log(message: String) {
+                        Log.d("KTOR", message)
+                    }
+                }
+                level = LogLevel.ALL
+            }
 
             install(HttpTimeout) {
                 connectTimeoutMillis = connectionTimeout
@@ -46,18 +46,18 @@ class KtorClient(
                 socketTimeoutMillis = receiveTimeout
             }
 
-//            install(HttpRequestRetry) {
-//                maxRetries = 2
-//                retryIf { request, response ->
-//                    !response.status.isSuccess() // Retry on any non-2xx response
-//                }
-//                retryOnExceptionIf { request, cause ->
-//                    cause is java.net.SocketTimeoutException // Retry on specific exceptions
-//                }
-//                delayMillis { retry ->
-//                    retry * 3000L // Linear delay: 3s, 6s, 9s, etc.
-//                }
-//            }
+            install(HttpRequestRetry) {
+                maxRetries = 2
+                retryIf { request, response ->
+                    !response.status.isSuccess() // Retry on any non-2xx response
+                }
+                retryOnExceptionIf { request, cause ->
+                    cause is java.net.SocketTimeoutException // Retry on specific exceptions
+                }
+                delayMillis { retry ->
+                    retry * 3000L // Linear delay: 3s, 6s, 9s, etc.
+                }
+            }
         }
     }
 }

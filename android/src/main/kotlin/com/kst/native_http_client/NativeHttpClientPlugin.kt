@@ -51,42 +51,40 @@ class NativeHttpClientPlugin: FlutterPlugin, NativeHttpClientApi {
     NativeHttpClientApi.setUp(binaryMessenger = binding.binaryMessenger, api = null)
   }
 
-  fun makeRequest(request: HttpRequest): HttpResponse = runBlocking {
-    withContext(Dispatchers.IO) {
-      Log.d("NativeHttpClientPlugin", "makeRequest: $request at thread ${Thread.currentThread()}")
+  suspend fun makeRequest(request: HttpRequest): HttpResponse = withContext(Dispatchers.IO) {
+    Log.d("NativeHttpClientPlugin", "makeRequest: $request at thread ${Thread.currentThread()}")
 
-      if (request.method.lowercase() == "get") {
-        val response =  client.get(urlString = request.url) {
-          headers {
-            request.headers.forEach { (key, value) ->
-              append(key, value)
-            }
+    if (request.method.lowercase() == "get") {
+      val response =  client.get(urlString = request.url) {
+        headers {
+          request.headers.forEach { (key, value) ->
+            append(key, value)
           }
         }
-        val byteArr = response.readBytes()
-        return@withContext HttpResponse(
-          statusCode = response.status.value.toLong(),
-          body = byteArr,
-          headers = response.headers.toMap().mapValues { it.value.joinToString("") }
-        )
-      } else if (request.method.lowercase() == "post") {
-        val response = client.post(urlString = request.url) {
-          headers {
-            request.headers.forEach { (key, value) ->
-              append(key, value)
-            }
-            setBody(request.body ?: "")
-          }
-        }
-        val byteArr = response.readBytes()
-        return@withContext HttpResponse(
-          statusCode = response.status.value.toLong(),
-          body = byteArr,
-          headers = response.headers.toMap().mapValues { it.value.joinToString("") }
-        )
       }
-      throw FlutterError("method-not-supported", "Method not supported: ${request.method}")
+      val byteArr = response.readBytes()
+      return@withContext HttpResponse(
+        statusCode = response.status.value.toLong(),
+        body = byteArr,
+        headers = response.headers.toMap().mapValues { it.value.joinToString("") }
+      )
+    } else if (request.method.lowercase() == "post") {
+      val response = client.post(urlString = request.url) {
+        headers {
+          request.headers.forEach { (key, value) ->
+            append(key, value)
+          }
+          setBody(request.body ?: "")
+        }
+      }
+      val byteArr = response.readBytes()
+      return@withContext HttpResponse(
+        statusCode = response.status.value.toLong(),
+        body = byteArr,
+        headers = response.headers.toMap().mapValues { it.value.joinToString("") }
+      )
     }
+    throw FlutterError("method-not-supported", "Method not supported: ${request.method}")
   }
 
   override fun makeRequest(
