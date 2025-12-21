@@ -20,8 +20,8 @@ class _HttpTestScreenState extends State<HttpTestScreen> {
 
   // Lists to manage dynamic parameter and header fields
   // Each map contains 'key' and 'value' TextEditingControllers
-  List<Map<String, TextEditingController>> _paramFields = [];
-  List<Map<String, TextEditingController>> _headerFields = [];
+  final List<Map<String, TextEditingController>> _paramFields = [];
+  final List<Map<String, TextEditingController>> _headerFields = [];
 
   // Controller for the request body
   final TextEditingController _bodyController = TextEditingController(
@@ -232,7 +232,7 @@ class _HttpTestScreenState extends State<HttpTestScreen> {
         _responseBody =
             'Status Code: ${response?.statusCode}\n\nResponse Body:\n${response?.data}';
       });
-    } on DioError catch (e) {
+    } on DioException catch (e) {
       // Catch Dio-specific errors
       setState(() {
         _responseBody =
